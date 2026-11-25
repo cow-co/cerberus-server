@@ -36,7 +36,7 @@ export type TaskResponse = {
 }
 
 export type ArgRequest = {
-  spec: TaskTypeParamResponse,
+  param_id: string,
   value: string | number | boolean | null,
 }
 

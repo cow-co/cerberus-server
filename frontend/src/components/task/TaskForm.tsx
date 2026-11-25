@@ -39,7 +39,7 @@ export default (props: TaskFormProps) => {
     setTaskType(found ? found : null);
     let newArgs: ArgRequest[] = []
     found?.params.forEach(p => newArgs.push({
-      spec: p,
+      param_id: p.id,
       value: null,
     }));
     setArgs(newArgs);
