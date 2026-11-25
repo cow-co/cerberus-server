@@ -43,12 +43,13 @@ class TaskTypeResponseDTO(TaskTypeBase):
 
 
 class TaskArgBase(BaseModel):
-    spec: TaskParamResponseDTO
+    param_id: uuid.UUID
     value: str | int | bool | None = None
 
 
 class TaskArgResponseDTO(TaskArgBase):
     id: uuid.UUID
+    spec: TaskParamResponseDTO
 
 
 class TaskArgRequestDTO(TaskArgBase):

@@ -1,7 +1,7 @@
 import uuid
 from typing import cast
 
-from sqlmodel import Field, Relationship, Session, SQLModel, select
+from sqlmodel import Field, Relationship, Session, SQLModel, col, select
 
 from cerberus_backend.model.common.enums import ParamType, TaskStatus
 from cerberus_backend.model.db.db_setup import engine
@@ -142,6 +142,7 @@ def get_all_db_tasks() -> list[TaskResponseDTO]:
                 task_args=[
                     TaskArgResponseDTO(
                         id=a.id,
+                        param_id=a.spec.id,
                         spec=TaskParamResponseDTO(
                             id=a.spec.id,
                             name=a.spec.name,
@@ -172,6 +173,7 @@ def get_db_tasks_for_implant(implant_id: uuid.UUID) -> list[TaskResponseDTO]:
                 task_args=[
                     TaskArgResponseDTO(
                         id=a.id,
+                        param_id=a.spec.id,
                         spec=TaskParamResponseDTO(
                             id=a.spec.id,
                             name=a.spec.name,
@@ -204,6 +206,7 @@ def get_db_task_by_id(task_id: uuid.UUID) -> TaskResponseDTO | None:
                 task_args=[
                     TaskArgResponseDTO(
                         id=a.id,
+                        param_id=a.spec.id,
                         spec=TaskParamResponseDTO(
                             id=a.spec.id,
                             name=a.spec.name,
@@ -221,19 +224,18 @@ def get_db_task_by_id(task_id: uuid.UUID) -> TaskResponseDTO | None:
 def create_db_task(task: TaskRequestDTO) -> TaskResponseDTO:
     created = None
     with Session(engine) as sesh:
+        params_stmt = select(TaskParam).where(col(TaskParam.id).in_([a.param_id for a in task.task_args]))
+        params = sesh.exec(params_stmt).fetchall()
+        mapped = {p.id: p for p in params}
         to_create = Task(
             implant_id=task.implant_id,
             tasktype_id=task.tasktype_id,
             args=[
                 TaskArg(
-                    spec=TaskParam(
-                        id=a.spec.id,
-                        name=a.spec.name,
-                        param_type=a.spec.param_type,
-                    ),
-                    value_str=cast(str, a.value) if a.spec.param_type == ParamType.STRING else None,
-                    value_int=cast(int, a.value) if a.spec.param_type == ParamType.INTEGER else None,
-                    value_bool=cast(bool, a.value) if a.spec.param_type == ParamType.BOOLEAN else None,
+                    param_id=a.param_id,
+                    value_str=cast(str, a.value) if mapped[a.param_id].param_type == ParamType.STRING else None,
+                    value_int=cast(int, a.value) if mapped[a.param_id].param_type == ParamType.INTEGER else None,
+                    value_bool=cast(bool, a.value) if mapped[a.param_id].param_type == ParamType.BOOLEAN else None,
                 )
                 for a in task.task_args
             ],
@@ -249,8 +251,9 @@ def create_db_task(task: TaskRequestDTO) -> TaskResponseDTO:
             task_args=[
                 TaskArgResponseDTO(
                     id=a.id,
+                    param_id=a.param_id,
                     spec=TaskParamResponseDTO(
-                        id=a.spec.id,
+                        id=a.param_id,
                         name=a.spec.name,
                         param_type=a.spec.param_type,
                     ),
@@ -269,16 +272,15 @@ def update_db_task(task_id: uuid.UUID, new_args: list[TaskArgRequestDTO]) -> Tas
         found = sesh.exec(stmt).first()
         if not found:
             raise NotFoundException("Task not found!")
+        params_stmt = select(TaskParam).where(col(TaskParam.id).in_([a.param_id for a in found.args]))
+        params = sesh.exec(params_stmt).fetchall()
+        mapped = {p.id: p for p in params}
         found.args=[
             TaskArg(
-                spec=TaskParam(
-                    id=a.spec.id,
-                    name=a.spec.name,
-                    param_type=a.spec.param_type,
-                ),
-                value_str=cast(str, a.value) if a.spec.param_type == ParamType.STRING else None,
-                value_int=cast(int, a.value) if a.spec.param_type == ParamType.INTEGER else None,
-                value_bool=cast(bool, a.value) if a.spec.param_type == ParamType.BOOLEAN else None,
+                param_id=a.param_id,
+                value_str=cast(str, a.value) if mapped[a.param_id].param_type == ParamType.STRING else None,
+                value_int=cast(int, a.value) if mapped[a.param_id].param_type == ParamType.INTEGER else None,
+                value_bool=cast(bool, a.value) if mapped[a.param_id].param_type == ParamType.BOOLEAN else None,
             )
             for a in new_args
         ]
@@ -292,8 +294,9 @@ def update_db_task(task_id: uuid.UUID, new_args: list[TaskArgRequestDTO]) -> Tas
             task_args=[
                 TaskArgResponseDTO(
                     id=a.id,
+                    param_id=a.param_id,
                     spec=TaskParamResponseDTO(
-                        id=a.spec.id,
+                        id=a.param_id,
                         name=a.spec.name,
                         param_type=a.spec.param_type,
                     ),

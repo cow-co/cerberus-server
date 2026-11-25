@@ -36,7 +36,7 @@ def get_task_type(tt_id: uuid.UUID) -> TaskTypeResponseDTO | None:
 
 def _check_task_args(task_args: list[TaskArgBase], task_type: TaskTypeResponseDTO) -> None:
     for p in task_type.params:
-        matched = list(filter(lambda a: a.spec.id == cast(TaskParamResponseDTO, p).id, task_args))
+        matched = list(filter(lambda a: a.param_id == cast(TaskParamResponseDTO, p).id, task_args))
         if len(matched) == 0:
             raise ValueError(f"You must provide a value for every parameter in the task type! Missing parameter: {p.name}")
         if len(matched) > 1:

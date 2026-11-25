@@ -276,6 +276,37 @@ def test_create_task(authenticated_client: TestClient):
     assert res.status_code == 200
     assert res.json()["tasktype_name"] == "test"
 
+    pid = None
+    with Session(engine) as session:
+        tt = TaskType(
+            name="test2",
+            params=[
+                TaskParam(
+                    name="test2",
+                    param_type=ParamType.STRING,
+                )
+            ],
+        )
+        session.add(tt)
+        session.commit()
+        session.refresh(tt)
+        pid = tt.params[0].id
+    res = authenticated_client.get("/api/security/csrf")
+    authenticated_client.cookies.update(res.cookies)
+    res = authenticated_client.post(
+        "/api/tasks",
+        json={
+            "tasktype_id": str(tt.id),
+            "implant_id": str(uuid.uuid4()),
+            "task_args": [
+                {"param_id": str(pid), "value": "test"}
+            ],
+        },
+        headers={"X-CSRF-Token": res.json()["csrf_token"]},
+    )
+    assert res.status_code == 200
+    assert res.json()["tasktype_name"] == "test2"
+
 
 def test_create_task_bad_content(authenticated_client: TestClient):
     res = authenticated_client.post("/api/tasks", json={"implant_id": str(uuid.uuid4()), "task_args": []})
@@ -288,6 +319,25 @@ def test_create_task_bad_content(authenticated_client: TestClient):
     assert res.status_code == 422
 
     res = authenticated_client.post("/api/tasks", json={"tasktype_id": "Test", "task_args": []})
+    assert res.status_code == 422
+
+    with Session(engine) as session:
+        tt = TaskType(
+            name="test",
+            params=[
+                TaskParam(
+                    name="test",
+                    param_type=ParamType.STRING,
+                )
+            ],
+        )
+        session.add(tt)
+        session.commit()
+        session.refresh(tt)
+    res = authenticated_client.post(
+        "/api/tasks",
+        json={"tasktype_id": str(tt.id), "implant_id": str(uuid.uuid4()), "task_args": []},
+    )
     assert res.status_code == 422
 
 
