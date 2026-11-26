@@ -32,6 +32,7 @@ export type TaskResponse = {
   tasktype_id: string,
   tasktype_name: string,
   implant_id: string,
+  status: string,
   task_args: ArgResponse[],
 }
 
@@ -45,3 +46,4 @@ export type TaskRequest = {
   implant_id: string,
   task_args: ArgRequest[],
 }
+// TODO Task states

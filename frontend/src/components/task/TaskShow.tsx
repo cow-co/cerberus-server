@@ -48,6 +48,10 @@ export default (props: ShowTaskProps) => {
                   <TableCell>Type</TableCell>
                   <TableCell><Link to={`/task-types/${task?.tasktype_id}`}>{task?.tasktype_name}</Link></TableCell>
                 </TableRow>
+                <TableRow>
+                  <TableCell>Status</TableCell>
+                  <TableCell>{task?.status}</TableCell>
+                </TableRow>
               </TableBody>
             </Table>
           </TableContainer>

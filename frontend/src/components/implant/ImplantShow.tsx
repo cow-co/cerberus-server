@@ -76,7 +76,7 @@ export default (props: ShowImplantProps) => {
           <List>
             {tasksQuery.data?.map(task => (
               <ListItemButton onClick={() => onSelectTask(task)}>
-                <ListItemText primary={task.tasktype_name} />
+                <ListItemText primary={task.tasktype_name} secondary={task.status} />
               </ListItemButton>
             ))}
             <ListItemButton onClick={onAddTask}>
