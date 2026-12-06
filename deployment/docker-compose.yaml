@@ -24,7 +24,7 @@ services:
     restart: always
     # environment:
     #   CERBERUS_SETTINGS_FILE: "/app/config/config.json"
-    # volumes:
+    #volumes:
     #   - ./backend/config.json:/app/config/config.json:ro
     networks:
       - cerberus_net

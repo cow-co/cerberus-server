@@ -1,7 +1,7 @@
 import uuid
 from typing import cast
 
-from sqlmodel import Field, Relationship, Session, SQLModel, col, select
+from sqlmodel import Field, Relationship, Session, SQLModel, col, select, UniqueConstraint
 
 from cerberus_backend.model.common.enums import ParamType, TaskStatus
 from cerberus_backend.model.db.db_setup import engine
@@ -25,8 +25,9 @@ class TaskType(SQLModel, table=True):
 
 
 class TaskParam(SQLModel, table=True):
+    __table_args__ = (UniqueConstraint("tasktype_id", "name", name="IX_param_type_task_type"),)
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str  # TODO Make the (name, tasktype_id) combination unique
+    name: str
     param_type: ParamType
     tasktype_id: uuid.UUID = Field(foreign_key="tasktype.id")
     tasktype: TaskType = Relationship(back_populates="params")
